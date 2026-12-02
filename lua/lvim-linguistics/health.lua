@@ -7,7 +7,6 @@
 
 local config = require("lvim-linguistics.config")
 local state = require("lvim-linguistics.state")
-local store = require("lvim-linguistics.store")
 
 local M = {}
 
@@ -23,26 +22,31 @@ function M.check()
         health.error("Neovim >= 0.12 is required (the lvim-tech set targets 0.12; lvim-utils requires it)")
     end
 
-    -- lvim-utils (palette + merge) — hard dependency, degrades gracefully when absent.
+    -- lvim-utils (palette + merge + the settings store) — required.
     local ok_utils = pcall(require, "lvim-utils.utils")
     local ok_colors, colors = pcall(require, "lvim-utils.colors")
     if ok_utils and ok_colors and type(colors.blend) == "function" then
         health.ok("lvim-utils found (palette + merge)")
     else
-        health.warn("lvim-utils not found — highlights are unavailable")
+        health.error("lvim-utils not found — required (palette, merge, settings store); the plugin cannot load")
     end
 
-    -- lvim-ui renders the project-local settings panel (the canonical tabbed-form preset). Absent →
-    -- the panel can't open, though spelling / insert-mode switching still work.
+    -- lvim-ui renders the project-local settings panel (the canonical tabbed-form preset) — required.
     local p = config.settings_panel or {}
     if pcall(require, "lvim-ui") then
         health.ok(("settings panel available (:%s)"):format(p.command or "LvimLinguistics"))
     else
-        health.error("lvim-ui not found — the :LvimLinguistics settings panel is unavailable")
+        health.error("lvim-ui not found — required (the :LvimLinguistics settings panel)")
     end
 
     -- The two layers: the global one is delivered by the control center's settings group (so an empty
     -- one means either nothing stored or no group registered), the local one is this project's file.
+    -- The store needs lvim-utils; without it the error above is the whole story for the two layers.
+    local ok_store, store = pcall(require, "lvim-linguistics.store")
+    if not ok_store then
+        health.error("the settings store failed to load: " .. tostring(store):match("^[^\n]*"))
+        return
+    end
     local globals = {}
     for key in pairs(store.FIELDS) do
         if store.get_global(key) ~= nil then

@@ -37,6 +37,7 @@ project-local one overrides it (see |lvim-linguistics-local|).
   • Neovim >= 0.12
   • lvim-utils (palette + merge + the settings store)
   • lvim-ui (the settings panel)
+  • lvim-control-center (optional) — stores the global settings
   • curl (to download spell files / dictionaries)
   • a keyboard-layout switch tool for your session, auto-detected:
 

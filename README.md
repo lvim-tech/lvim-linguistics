@@ -27,6 +27,10 @@ Keyboard switching depends on your display server. The plugin auto-detects the s
 
 Requires Neovim >= 0.12, [lvim-utils](https://github.com/lvim-tech/lvim-utils) and
 [lvim-ui](https://github.com/lvim-tech/lvim-ui) (the settings panel).
+[lvim-control-center](https://github.com/lvim-tech/lvim-control-center) is optional — it stores the global
+settings.
+
+[lvim-pack](https://github.com/lvim-tech/lvim-pack) reads the plugin's `pack.lua` and installs what it requires by itself; with `vim.pack` or any other manager, list those dependencies yourself.
 
 ### lvim-installer (recommended)
 
