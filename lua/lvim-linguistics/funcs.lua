@@ -16,9 +16,8 @@ local state = require("lvim-linguistics.state")
 local store = require("lvim-linguistics.store")
 
 -- lvim-utils.merge layers a table over another IN PLACE with clean array REPLACE (an
--- override list is the list, not an index-merge). pcall so a missing lvim-utils degrades
--- gracefully to vim.tbl_deep_extend, matching init.lua's dependency handling.
-local ok_utils, utils_lib = pcall(require, "lvim-utils.utils")
+-- override list is the list, not an index-merge).
+local utils_lib = require("lvim-utils.utils")
 
 ---@type integer  augroup for the InsertEnter/InsertLeave layout switch
 local group_change_mode = vim.api.nvim_create_augroup("LvimLinguisticsChangeMode", { clear = true })
@@ -143,11 +142,7 @@ M.get_config = function()
         if not layer_cfg or not next(layer_cfg) then
             return
         end
-        if ok_utils and utils_lib.merge then
-            cfg = utils_lib.merge(cfg, layer_cfg)
-        else
-            cfg = vim.tbl_deep_extend("force", cfg, layer_cfg)
-        end
+        cfg = utils_lib.merge(cfg, layer_cfg)
     end
     overlay(store.global_config())
     overlay(store.read_local())

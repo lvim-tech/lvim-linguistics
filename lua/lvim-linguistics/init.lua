@@ -11,9 +11,7 @@
 local config = require("lvim-linguistics.config")
 local funcs = require("lvim-linguistics.funcs")
 
--- lvim-utils is a hard dependency (palette + merge); pcall so a missing install degrades
--- gracefully to Neovim's tbl_deep_extend instead of erroring at load.
-local ok_utils, utils_lib = pcall(require, "lvim-utils.utils")
+local utils_lib = require("lvim-utils.utils")
 
 ---@type integer  augroup for the SpellFileMissing downloader
 local group_spell_file_missing = vim.api.nvim_create_augroup("LvimLinguisticsSpellFileMissing", {
@@ -34,38 +32,24 @@ local M = {}
 ---@return nil
 M.setup = function(user_config)
     if user_config ~= nil then
-        if ok_utils and utils_lib.merge then
-            utils_lib.merge(config, user_config)
-        else
-            for k, v in pairs(vim.tbl_deep_extend("force", config, user_config)) do
-                config[k] = v
-            end
-        end
+        utils_lib.merge(config, user_config)
     end
 
-    local ok, hl = pcall(require, "lvim-utils.highlight")
-    if ok then
-        -- Ensure lvim-utils UI groups are registered so popups are colored even
-        -- when require("lvim-utils").setup() has not been called directly.
-        local utils_ok, utils_cfg = pcall(require, "lvim-utils.config")
-        if utils_ok then
-            hl.register(utils_cfg.colors)
-        end
+    local hl = require("lvim-utils.highlight")
+    -- Ensure lvim-utils UI groups are registered so popups are colored even
+    -- when require("lvim-utils").setup() has not been called directly.
+    hl.register(require("lvim-utils.config").colors)
 
+    hl.register(hl_mod.build(), hl_mod.force)
+
+    -- Install the ColorScheme autocmd so all registered groups survive a
+    -- generic colorscheme change (e.g. :colorscheme foo).
+    hl.setup()
+
+    -- Re-register LvimLinguistics* groups whenever the palette changes.
+    require("lvim-utils.colors").on_change(function()
         hl.register(hl_mod.build(), hl_mod.force)
-
-        -- Install the ColorScheme autocmd so all registered groups survive a
-        -- generic colorscheme change (e.g. :colorscheme foo).
-        hl.setup()
-
-        -- Re-register LvimLinguistics* groups whenever the palette changes.
-        local colors_ok, colors = pcall(require, "lvim-utils.colors")
-        if colors_ok then
-            colors.on_change(function()
-                hl.register(hl_mod.build(), hl_mod.force)
-            end)
-        end
-    end
+    end)
 
     funcs.check_dir()
     M.command()
